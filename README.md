@@ -37,6 +37,7 @@ wires them to use cases.
 
 - Python 3.11 or newer
 - pip
+- A `.env` file in the working directory when starting the CLI
 
 ## Set up
 
@@ -50,6 +51,10 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 pre-commit install
 ```
+
+Start the CLI with `meal-me`. It loads `.env` from the current working
+directory and reports an error if the file is missing. Variables already set
+in the process environment take precedence over values in `.env`.
 
 On macOS or Linux, activate the environment with
 `source .venv/bin/activate`.
