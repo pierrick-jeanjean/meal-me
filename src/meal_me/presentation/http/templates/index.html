@@ -4,22 +4,162 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MealMe</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #20332b;
+        background: #f6f8f4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at top, #e6f3e9 0, transparent 34rem),
+          #f6f8f4;
+        line-height: 1.5;
+      }
+
+      main {
+        width: min(100%, 68rem);
+        margin: 0 auto;
+        padding: clamp(2.5rem, 8vw, 5.5rem) clamp(1rem, 4vw, 2.5rem);
+      }
+
+      .eyebrow {
+        color: #39775a;
+        font-size: 0.75rem;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0.3rem 0 0;
+        font-size: clamp(2.75rem, 7vw, 4.5rem);
+        letter-spacing: -0.065em;
+        line-height: 1;
+      }
+
+      .intro {
+        max-width: 34rem;
+        margin: 1rem 0 0;
+        color: #617168;
+        font-size: 1.1rem;
+      }
+
+      section {
+        margin-top: clamp(2.5rem, 7vw, 4.5rem);
+      }
+
+      h2 {
+        margin: 0 0 1.25rem;
+        font-size: 1.4rem;
+        letter-spacing: -0.03em;
+      }
+
+      .recipe-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .recipe-card {
+        min-width: 0;
+        padding: 1.4rem;
+        border: 1px solid #e2e9e1;
+        border-radius: 1.15rem;
+        background: rgb(255 255 255 / 88%);
+        box-shadow: 0 0.5rem 1.5rem rgb(36 65 47 / 5%);
+      }
+
+      .recipe-select {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        cursor: pointer;
+      }
+
+      .recipe-select input {
+        flex: none;
+        width: 1.2rem;
+        height: 1.2rem;
+        margin: 0.15rem 0 0;
+        accent-color: #347953;
+        cursor: pointer;
+      }
+
+      .recipe-select input:focus-visible {
+        outline: 3px solid #a8d8b9;
+        outline-offset: 3px;
+      }
+
+      .recipe-select input:checked + strong {
+        color: #347953;
+      }
+
+      .recipe-select strong {
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .ingredients {
+        display: grid;
+        gap: 0.55rem;
+        margin: 1.15rem 0 0;
+        padding: 1rem 0 0;
+        border-top: 1px solid #edf0eb;
+        color: #617168;
+        font-size: 0.94rem;
+        list-style: none;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          padding-top: 2.5rem;
+        }
+
+        section {
+          margin-top: 2.5rem;
+        }
+
+        .recipe-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .recipe-card {
+          padding: 1.2rem;
+        }
+      }
+    </style>
   </head>
   <body>
     <main>
-      <h1>MealMe</h1>
+      <header>
+        <span class="eyebrow">A little inspiration</span>
+        <h1>MealMe</h1>
+        <p class="intro">Good food starts with a little inspiration. Pick a recipe to get started.</p>
+      </header>
 
       <section>
         <h2>Recipes</h2>
         {% if recipes %}
-          <ul>
+          <ul class="recipe-grid">
             {% for recipe in recipes %}
-              <li>
-                <label>
+              <li class="recipe-card">
+                <label class="recipe-select">
                   <input type="checkbox" name="selected_recipes" value="{{ recipe.name }}">
                   <strong>{{ recipe.name }}</strong>
                 </label>
-                <ul>
+                <ul class="ingredients">
                   {% for ingredient in recipe.ingredients %}
                     <li>
                       {{ ingredient.name }}

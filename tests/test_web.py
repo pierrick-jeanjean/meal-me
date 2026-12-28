@@ -19,7 +19,8 @@ def test_home_page_lists_recipes() -> None:
     assert "Chicken rice bowl" in response.text
     assert "Berry overnight oats" in response.text
     assert re.findall(
-        r'<label>\s*<input type="checkbox" name="selected_recipes" value="([^"]+)">'
+        r'<label(?: class="recipe-select")?>\s*'
+        r'<input type="checkbox" name="selected_recipes" value="([^"]+)">'
         r"\s*<strong>([^<]+)</strong>\s*</label>",
         response.text,
     ) == [
@@ -27,6 +28,16 @@ def test_home_page_lists_recipes() -> None:
         ("Chicken rice bowl", "Chicken rice bowl"),
         ("Berry overnight oats", "Berry overnight oats"),
     ]
+
+
+def test_home_page_uses_responsive_recipe_styles() -> None:
+    client = TestClient(create_app())
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert ".recipe-grid" in response.text
+    assert "@media (max-width: 640px)" in response.text
 
 
 def test_create_recipe_route_is_not_available() -> None:
