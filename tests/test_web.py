@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -16,6 +18,15 @@ def test_home_page_lists_recipes() -> None:
     assert "Tomato pasta" in response.text
     assert "Chicken rice bowl" in response.text
     assert "Berry overnight oats" in response.text
+    assert re.findall(
+        r'<label>\s*<input type="checkbox" name="selected_recipes" value="([^"]+)">'
+        r"\s*<strong>([^<]+)</strong>\s*</label>",
+        response.text,
+    ) == [
+        ("Tomato pasta", "Tomato pasta"),
+        ("Chicken rice bowl", "Chicken rice bowl"),
+        ("Berry overnight oats", "Berry overnight oats"),
+    ]
 
 
 def test_create_recipe_route_is_not_available() -> None:

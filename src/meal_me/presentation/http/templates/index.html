@@ -15,7 +15,10 @@
           <ul>
             {% for recipe in recipes %}
               <li>
-                <strong>{{ recipe.name }}</strong>
+                <label>
+                  <input type="checkbox" name="selected_recipes" value="{{ recipe.name }}">
+                  <strong>{{ recipe.name }}</strong>
+                </label>
                 <ul>
                   {% for ingredient in recipe.ingredients %}
                     <li>
