@@ -13,7 +13,9 @@ def test_home_page_lists_recipes() -> None:
     assert response.status_code == 200
     assert "MealMe" in response.text
     assert "Add a recipe" not in response.text
-    assert "No recipes yet." in response.text
+    assert "Tomato pasta" in response.text
+    assert "Chicken rice bowl" in response.text
+    assert "Berry overnight oats" in response.text
 
 
 def test_create_recipe_route_is_not_available() -> None:
@@ -30,13 +32,38 @@ def test_create_recipe_route_is_not_available() -> None:
     assert response.status_code == 404
 
 
-def test_recipes_api_returns_empty_json() -> None:
+def test_recipes_api_returns_static_recipes() -> None:
     client = TestClient(create_app())
 
     response = client.get("/api/recipes")
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json() == [
+        {
+            "name": "Tomato pasta",
+            "ingredients": [
+                {"name": "pasta", "amount": "200", "unit": "g"},
+                {"name": "tomato sauce", "amount": "300", "unit": "ml"},
+                {"name": "basil", "amount": None, "unit": None},
+            ],
+        },
+        {
+            "name": "Chicken rice bowl",
+            "ingredients": [
+                {"name": "chicken breast", "amount": "250", "unit": "g"},
+                {"name": "rice", "amount": "150", "unit": "g"},
+                {"name": "broccoli", "amount": "200", "unit": "g"},
+            ],
+        },
+        {
+            "name": "Berry overnight oats",
+            "ingredients": [
+                {"name": "rolled oats", "amount": "60", "unit": "g"},
+                {"name": "milk", "amount": "150", "unit": "ml"},
+                {"name": "berries", "amount": "100", "unit": "g"},
+            ],
+        },
+    ]
 
 
 def test_server_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
