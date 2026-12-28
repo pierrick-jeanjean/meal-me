@@ -3,6 +3,36 @@
 MealMe is a Python project. Application code lives in `src/meal_me`, with tests
 in `tests/`.
 
+## Architecture
+
+The project uses a strict Clean Architecture and ports-and-adapters structure:
+
+```text
+src/meal_me/
+  domain/                 # Business entities, value objects, and domain rules
+  application/
+    ports/                # Interfaces implemented by infrastructure adapters
+    use_cases/            # Application workflows
+  infrastructure/
+    adapters/             # External systems and persistence implementations
+  presentation/
+    cli/                  # CLI entry points
+  bootstrap.py            # Composition root and dependency wiring
+```
+
+Dependency direction is inward:
+
+```text
+presentation -> application -> domain
+infrastructure -> application -> domain
+```
+
+The `domain` and `application` packages must not import framework or infrastructure
+modules. Dependencies enter the application through protocols in
+`application/ports`. Implementations belong in `infrastructure/adapters`.
+The composition root is the only place that constructs concrete adapters and
+wires them to use cases.
+
 ## Requirements
 
 - Python 3.11 or newer
