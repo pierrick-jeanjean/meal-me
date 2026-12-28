@@ -11,7 +11,7 @@ import meal_me.domain
 import meal_me.infrastructure
 import meal_me.infrastructure.adapters
 import meal_me.presentation
-import meal_me.presentation.cli
+import meal_me.presentation.http
 
 
 def test_installed_package_version_matches_project_metadata() -> None:

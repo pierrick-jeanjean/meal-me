@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MealMe</title>
+  </head>
+  <body>
+    <main>
+      <h1>MealMe</h1>
+
+      <section>
+        <h2>Recipes</h2>
+        {% if recipes %}
+          <ul>
+            {% for recipe in recipes %}
+              <li>
+                <strong>{{ recipe.name }}</strong>
+                <ul>
+                  {% for ingredient in recipe.ingredients %}
+                    <li>
+                      {{ ingredient.name }}
+                      {% if ingredient.amount is not none %}
+                        - {{ ingredient.amount }}
+                      {% endif %}
+                      {% if ingredient.unit %}
+                        {{ ingredient.unit }}
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No recipes yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

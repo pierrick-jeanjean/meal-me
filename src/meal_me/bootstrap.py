@@ -1,13 +1,16 @@
 """Composition root for constructing and wiring application components."""
 
-from pathlib import Path
+from fastapi import FastAPI
 
-from dotenv import load_dotenv
+from meal_me.infrastructure.adapters.in_memory_recipe_repository import (
+    InMemoryRecipeRepository,
+)
+from meal_me.presentation.http import create_http_app
 
 
-def load_environment() -> None:
-    env_file = Path.cwd() / ".env"
-    if not env_file.is_file():
-        raise FileNotFoundError(f"Required environment file not found: {env_file}")
+def create_app() -> FastAPI:
+    repository = InMemoryRecipeRepository()
+    return create_http_app(repository)
 
-    load_dotenv(dotenv_path=env_file, override=False)
+
+app = create_app()

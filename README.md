@@ -16,7 +16,7 @@ src/meal_me/
   infrastructure/
     adapters/             # External systems and persistence implementations
   presentation/
-    cli/                  # CLI entry points
+    http/                 # FastAPI web application and templates
   bootstrap.py            # Composition root and dependency wiring
 ```
 
@@ -42,7 +42,6 @@ least one ingredient.
 
 - Python 3.11 or newer
 - pip
-- A `.env` file in the working directory when starting the CLI
 
 ## Set up
 
@@ -57,9 +56,18 @@ python -m pip install -e ".[dev]"
 pre-commit install
 ```
 
-Start the CLI with `meal-me`. It loads `.env` from the current working
-directory and reports an error if the file is missing. Variables already set
-in the process environment take precedence over values in `.env`.
+Start the web server with `meal-me`, then open
+<http://127.0.0.1:8000>.
+
+For development with automatic reload:
+
+```powershell
+uvicorn meal_me.bootstrap:app --reload
+```
+
+Recipes are currently read-only. The in-memory repository resets whenever the
+server restarts. A future persistence adapter can replace it without changing
+the domain or application layers.
 
 On macOS or Linux, activate the environment with
 `source .venv/bin/activate`.
