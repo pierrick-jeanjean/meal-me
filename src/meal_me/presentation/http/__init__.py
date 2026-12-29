@@ -38,6 +38,7 @@ def create_http_app(repository: RecipeRepository) -> FastAPI:
                     }
                     for ingredient in recipe.ingredients
                 ],
+                "steps": recipe.steps,
             }
             for recipe in list_recipes.execute()
         ]

@@ -33,10 +33,11 @@ modules. Dependencies enter the application through protocols in
 The composition root is the only place that constructs concrete adapters and
 wires them to use cases.
 
-The domain currently includes a mutable `Recipe` model with a name and a list of
-typed `Ingredient` values. Each ingredient has a name and optional amount and
-unit. Recipe and ingredient names cannot be blank, and a recipe must have at
-least one ingredient.
+The domain currently includes a mutable `Recipe` model with a name, a list of
+typed `Ingredient` values, and an ordered list of preparation steps. Each
+ingredient has a name and optional amount and unit. Recipe and ingredient names
+cannot be blank, recipes must have at least one ingredient and one non-blank
+step.
 
 ## Requirements
 

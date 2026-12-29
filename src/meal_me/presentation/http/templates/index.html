@@ -122,6 +122,20 @@
         list-style: none;
       }
 
+      .recipe-card h3 {
+        margin: 1.15rem 0 0;
+        font-size: 1rem;
+      }
+
+      .steps {
+        display: grid;
+        gap: 0.55rem;
+        margin: 0.55rem 0 0;
+        padding-left: 1.25rem;
+        color: #617168;
+        font-size: 0.94rem;
+      }
+
       @media (max-width: 640px) {
         main {
           padding-top: 2.5rem;
@@ -172,6 +186,12 @@
                     </li>
                   {% endfor %}
                 </ul>
+                <h3>Steps</h3>
+                <ol class="steps">
+                  {% for step in recipe.steps %}
+                    <li>{{ step }}</li>
+                  {% endfor %}
+                </ol>
               </li>
             {% endfor %}
           </ul>

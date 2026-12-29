@@ -18,6 +18,8 @@ def test_home_page_lists_recipes() -> None:
     assert "Tomato pasta" in response.text
     assert "Chicken rice bowl" in response.text
     assert "Berry overnight oats" in response.text
+    assert '<ol class="steps">' in response.text
+    assert "Cook the pasta according to the package directions." in response.text
     assert re.findall(
         r'<label(?: class="recipe-select")?>\s*'
         r'<input type="checkbox" name="selected_recipes" value="([^"]+)">'
@@ -68,6 +70,11 @@ def test_recipes_api_returns_static_recipes() -> None:
                 {"name": "tomato sauce", "amount": "300", "unit": "ml"},
                 {"name": "basil", "amount": None, "unit": None},
             ],
+            "steps": [
+                "Cook the pasta according to the package directions.",
+                "Warm the tomato sauce in a pan.",
+                "Drain the pasta, then toss it with the sauce and basil.",
+            ],
         },
         {
             "name": "Chicken rice bowl",
@@ -76,6 +83,11 @@ def test_recipes_api_returns_static_recipes() -> None:
                 {"name": "rice", "amount": "150", "unit": "g"},
                 {"name": "broccoli", "amount": "200", "unit": "g"},
             ],
+            "steps": [
+                "Cook the rice according to the package directions.",
+                "Cook the chicken until fully cooked.",
+                "Steam the broccoli until tender, then serve with the chicken and rice.",
+            ],
         },
         {
             "name": "Berry overnight oats",
@@ -83,6 +95,11 @@ def test_recipes_api_returns_static_recipes() -> None:
                 {"name": "rolled oats", "amount": "60", "unit": "g"},
                 {"name": "milk", "amount": "150", "unit": "ml"},
                 {"name": "berries", "amount": "100", "unit": "g"},
+            ],
+            "steps": [
+                "Combine the oats and milk in a container.",
+                "Refrigerate overnight.",
+                "Top with berries before serving.",
             ],
         },
     ]
