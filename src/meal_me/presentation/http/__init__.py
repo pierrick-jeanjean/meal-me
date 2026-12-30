@@ -2,13 +2,13 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from uvicorn import run as run_server
 
 from meal_me.application.ports import RecipeRepository
-from meal_me.application.use_cases import ListRecipesUseCase
+from meal_me.application.use_cases import ListRecipesUseCase, SuggestRecipesUseCase
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -16,13 +16,21 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).with_name("templates"))
 def create_http_app(repository: RecipeRepository) -> FastAPI:
     app = FastAPI(title="MealMe")
     list_recipes = ListRecipesUseCase(repository)
+    suggest_recipes = SuggestRecipesUseCase(repository)
 
     @app.get("/", response_class=HTMLResponse)
-    def home(request: Request) -> HTMLResponse:
+    def home(
+        request: Request,
+        meals: int | None = Query(default=None, ge=1),
+    ) -> HTMLResponse:
+        recipes = suggest_recipes.execute(meals) if meals is not None else list_recipes.execute()
         return TEMPLATES.TemplateResponse(
             request,
             "index.html",
-            {"recipes": list_recipes.execute()},
+            {
+                "recipes": recipes,
+                "meal_count": meals,
+            },
         )
 
     @app.get("/api/recipes")

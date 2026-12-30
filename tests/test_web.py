@@ -14,6 +14,10 @@ def test_home_page_lists_recipes() -> None:
 
     assert response.status_code == 200
     assert "MealMe" in response.text
+    assert '<form class="suggestion-form" action="/" method="get">' in response.text
+    assert 'type="number"' in response.text
+    assert 'name="meals"' in response.text
+    assert 'min="1"' in response.text
     assert "Add a recipe" not in response.text
     assert "Tomato pasta" in response.text
     assert "Chicken rice bowl" in response.text
@@ -40,6 +44,38 @@ def test_home_page_uses_responsive_recipe_styles() -> None:
     assert response.status_code == 200
     assert ".recipe-grid" in response.text
     assert "@media (max-width: 640px)" in response.text
+
+
+def test_home_page_shows_suggested_recipes_as_recipe_cards() -> None:
+    client = TestClient(create_app())
+
+    response = client.get("/?meals=2")
+
+    assert response.status_code == 200
+    assert "Meal suggestions" not in response.text
+    assert "<h2>Recipes</h2>" in response.text
+    assert response.text.count('<li class="recipe-card">') == 2
+    assert response.text.count('<ul class="ingredients">') == 2
+    assert response.text.count('<ol class="steps">') == 2
+    assert (
+        len(
+            re.findall(
+                r'<label class="recipe-select">\s*'
+                r'<input type="checkbox" name="selected_recipes" value="([^"]+)">'
+                r"\s*<strong>([^<]+)</strong>\s*</label>",
+                response.text,
+            )
+        )
+        == 2
+    )
+
+
+def test_home_page_rejects_a_non_positive_meal_count() -> None:
+    client = TestClient(create_app())
+
+    response = client.get("/?meals=0")
+
+    assert response.status_code == 422
 
 
 def test_create_recipe_route_is_not_available() -> None:

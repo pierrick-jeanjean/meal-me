@@ -70,6 +70,10 @@ Recipes are currently read-only. The in-memory repository resets whenever the
 server restarts. A future persistence adapter can replace it without changing
 the domain or application layers.
 
+Use the meal-count form on the home page to generate recipe suggestions. Recipes
+are selected randomly without repeats when possible; if the requested count is
+larger than the available recipe catalog, suggestions may repeat to match it.
+
 On macOS or Linux, activate the environment with
 `source .venv/bin/activate`.
 
