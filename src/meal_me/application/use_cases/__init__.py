@@ -1,8 +1,7 @@
 """Application use cases."""
 
-from meal_me.application.use_cases.recipe_use_cases import (
-    ListRecipesUseCase,
-    SuggestRecipesUseCase,
+from meal_me.application.use_cases.recipe_chat_use_case import (
+    ChatWithRecipeAssistantUseCase,
 )
 
-__all__ = ["ListRecipesUseCase", "SuggestRecipesUseCase"]
+__all__ = ["ChatWithRecipeAssistantUseCase"]

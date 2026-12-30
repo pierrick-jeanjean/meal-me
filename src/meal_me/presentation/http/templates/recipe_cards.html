@@ -1,0 +1,31 @@
+{% if recipes %}
+  <ul class="recipe-grid" id="recipe-list">
+    {% for recipe in recipes %}
+      <li class="recipe-card">
+        <label class="recipe-select">
+          <input type="checkbox" name="selected_recipes" value="{{ recipe.name }}">
+          <strong>{{ recipe.name }}</strong>
+        </label>
+        <ul class="ingredients">
+          {% for ingredient in recipe.ingredients %}
+            <li>
+              {{ ingredient.name }}
+              {% if ingredient.amount is not none %}
+                - {{ ingredient.amount }}
+              {% endif %}
+              {% if ingredient.unit %}
+                {{ ingredient.unit }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <h3>Steps</h3>
+        <ol class="steps">
+          {% for step in recipe.steps %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

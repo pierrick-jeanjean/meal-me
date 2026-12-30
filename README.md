@@ -66,13 +66,15 @@ For development with automatic reload:
 uvicorn meal_me.bootstrap:app --reload
 ```
 
-Recipes are currently read-only. The in-memory repository resets whenever the
-server restarts. A future persistence adapter can replace it without changing
-the domain or application layers.
-
-Use the meal-count form on the home page to generate recipe suggestions. Recipes
-are selected randomly without repeats when possible; if the requested count is
-larger than the available recipe catalog, suggestions may repeat to match it.
+There is no preloaded recipe catalog. Recipe cards appear only after the AI has
+generated them in response to a chat message and meal count. The chat keeps
+context per browser session while the server is running.
+The app connects to a local Ollama server at
+`http://127.0.0.1:11434/api/chat` and uses the `gwen3.5` model by default.
+Start Ollama and download that model with `ollama pull gwen3.5`. Set
+`MEALME_OLLAMA_URL` or `MEALME_OLLAMA_MODEL` before starting MealMe to use a
+different endpoint or model. Chat history is held in memory and is cleared when
+the server restarts.
 
 On macOS or Linux, activate the environment with
 `source .venv/bin/activate`.

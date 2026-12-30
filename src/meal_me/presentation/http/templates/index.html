@@ -68,6 +68,7 @@
       }
 
       .suggestion-form input,
+      .suggestion-form textarea,
       .suggestion-form button {
         min-height: 2.75rem;
         padding: 0.55rem 0.8rem;
@@ -80,12 +81,52 @@
         width: 8rem;
       }
 
+      .suggestion-form textarea {
+        min-width: min(100%, 24rem);
+        resize: vertical;
+      }
+
       .suggestion-form button {
         border-color: #347953;
         background: #347953;
         color: white;
         cursor: pointer;
         font-weight: 650;
+      }
+
+      .suggestion-form button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+
+      #chat-status {
+        margin: 0.75rem 0 0;
+        color: #a53d32;
+      }
+
+      .chat-messages {
+        display: grid;
+        gap: 0.6rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .chat-messages:empty {
+        display: none;
+      }
+
+      .chat-message {
+        padding: 0.8rem 1rem;
+        border: 1px solid #e2e9e1;
+        border-radius: 0.8rem;
+        background: rgb(255 255 255 / 88%);
+      }
+
+      .chat-message p {
+        margin: 0.2rem 0 0;
+        color: #617168;
+        white-space: pre-wrap;
       }
 
       section {
@@ -200,10 +241,10 @@
       <header>
         <span class="eyebrow">A little inspiration</span>
         <h1>MealMe</h1>
-        <p class="intro">Good food starts with a little inspiration. Pick a recipe to get started.</p>
+        <p class="intro">Tell the AI how many meals you need and what you would like to eat.</p>
       </header>
 
-      <form class="suggestion-form" action="/" method="get">
+      <form class="suggestion-form" id="recipe-chat">
         <label for="meal-count">
           How many meals do you want to plan?
           <input
@@ -215,45 +256,82 @@
             value="{{ meal_count if meal_count is not none else '' }}"
           >
         </label>
-        <button type="submit">Suggest recipes</button>
+        <label for="chat-message">
+          What would you like the recipes to be like?
+          <textarea
+            id="chat-message"
+            name="message"
+            rows="2"
+            maxlength="2000"
+            required
+          ></textarea>
+        </label>
+        <button type="submit">Submit</button>
       </form>
+      <p id="chat-status" role="status" aria-live="polite"></p>
+      <ol class="chat-messages" id="chat-messages" aria-live="polite"></ol>
 
       <section>
         <h2>Recipes</h2>
-        {% if recipes %}
-          <ul class="recipe-grid">
-            {% for recipe in recipes %}
-              <li class="recipe-card">
-                <label class="recipe-select">
-                  <input type="checkbox" name="selected_recipes" value="{{ recipe.name }}">
-                  <strong>{{ recipe.name }}</strong>
-                </label>
-                <ul class="ingredients">
-                  {% for ingredient in recipe.ingredients %}
-                    <li>
-                      {{ ingredient.name }}
-                      {% if ingredient.amount is not none %}
-                        - {{ ingredient.amount }}
-                      {% endif %}
-                      {% if ingredient.unit %}
-                        {{ ingredient.unit }}
-                      {% endif %}
-                    </li>
-                  {% endfor %}
-                </ul>
-                <h3>Steps</h3>
-                <ol class="steps">
-                  {% for step in recipe.steps %}
-                    <li>{{ step }}</li>
-                  {% endfor %}
-                </ol>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>No recipes yet.</p>
-        {% endif %}
+        <div id="recipe-list-container">
+          {% include "recipe_cards.html" %}
+        </div>
       </section>
     </main>
+    <script>
+      const chatForm = document.querySelector("#recipe-chat");
+      const mealCountInput = document.querySelector("#meal-count");
+      const chatInput = document.querySelector("#chat-message");
+      const chatMessages = document.querySelector("#chat-messages");
+      const chatStatus = document.querySelector("#chat-status");
+      const recipeListContainer = document.querySelector("#recipe-list-container");
+      const submitButton = chatForm.querySelector('button[type="submit"]');
+
+      function appendChatMessage(label, role, content) {
+        const item = document.createElement("li");
+        item.className = `chat-message chat-message--${role}`;
+        const heading = document.createElement("strong");
+        heading.textContent = label;
+        const text = document.createElement("p");
+        text.textContent = content;
+        item.append(heading, text);
+        chatMessages.append(item);
+      }
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        chatStatus.textContent = "";
+        submitButton.disabled = true;
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              meals: Number(mealCountInput.value),
+              message: chatInput.value.trim(),
+            }),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(
+              typeof result.detail === "string"
+                ? result.detail
+                : "The recipe assistant request failed.",
+            );
+          }
+
+          appendChatMessage("You", "user", chatInput.value.trim());
+          appendChatMessage("MealMe AI", "assistant", result.message);
+          recipeListContainer.innerHTML = result.recipes_html;
+          chatInput.value = "";
+        } catch (error) {
+          chatStatus.textContent =
+            error instanceof Error ? error.message : "The recipe assistant request failed.";
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
   </body>
 </html>
